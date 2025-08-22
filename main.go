@@ -38,15 +38,8 @@ type StreamControl struct {
 var currentDateTime string
 
 func main() {
-	// inputFile := flag.String("input", "videos/demo.h264", "Input H.264/H.265 file path")
-	// inputFile := flag.String("input", "videos/2MP_small_clock.h264", "Input H.264/H.265 file path")
 	inputFile := flag.String("input", "videos/2MP_clock.h264", "Input H.264/H.265 file path")
-	// inputFile := flag.String("input", "/home/sharanphadke/Downloads/Codecs/h265/output_noB.hevc", "Input H.264/H.265 file path")
-
 	numCameras := flag.Int("numCameras", 1, "Number of virtual cameras to run")
-	// serverAddr := flag.String("server", "192.168.27.203:8151", "TCP server address")
-	// serverAddr := flag.String("server", "192.168.27.203:9151", "TCP server address")
-	// serverAddr := flag.String("server", "192.168.27.173:8151", "TCP server address")
 	serverAddr := flag.String("server", "127.0.0.1:8151", "TCP server address")
 	fps := flag.Int("fps", 25, "Frames per second")
 	codec := flag.String("codec", "h264", "Codec type: h264 or h265")
@@ -87,7 +80,7 @@ func main() {
 			}
 		} else {
 			if *nvr {
-				go runVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil)
+				go runVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265)
 			} else {
 				go runVirtualCamera(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265)
 			}

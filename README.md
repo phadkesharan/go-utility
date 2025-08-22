@@ -51,7 +51,7 @@ go run . [flags]
 #### Common Flags
 - `-input`        : Path to input video file (H.264/H.265)
 - `-numCameras`   : Number of virtual cameras to run (default: 1)
-- `-server`       : TCP server address (default: 127.0.0.1:8151)
+- `-server`       : SAMAS Recording Server address (default: 127.0.0.1:8151)
 - `-fps`          : Frames per second (default: 25)
 - `-codec`        : Codec type: h264 or h265 (default: h264)
 - `-loop`         : Loop the video file (default: true)
@@ -88,6 +88,3 @@ go run . -input videos/2MP_clock.h264 -nvr
 
 ## Video Files
 Sample video files are provided in the `videos/` directory. You can add your own H.264/H.265 files for testing.
-
-## License
-MIT License
