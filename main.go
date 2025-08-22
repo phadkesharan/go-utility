@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/phadkeSharanMatrixComsec/mx-mediamtx/VirtualCICamera/streaming"
+	"github.com/mx-playground/virtual-ci-device/streaming"
 )
 
 // randomMAC generates a random MAC address string

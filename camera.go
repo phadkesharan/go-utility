@@ -5,8 +5,8 @@ import (
 	"net"
 	"time"
 
-	"github.com/phadkeSharanMatrixComsec/mx-mediamtx/VirtualCICamera/commands"
-	"github.com/phadkeSharanMatrixComsec/mx-mediamtx/VirtualCICamera/streaming"
+	"github.com/mx-playground/virtual-ci-device/commands"
+	"github.com/mx-playground/virtual-ci-device/streaming"
 )
 
 // runVirtualCamera runs a single virtual camera instance

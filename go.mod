@@ -1,3 +1,3 @@
-module github.com/phadkeSharanMatrixComsec/mx-mediamtx/VirtualCICamera
+module github.com/mx-playground/virtual-ci-device
 
 go 1.24.5

@@ -5,8 +5,8 @@ import (
 	"net"
 	"time"
 
-	"github.com/phadkeSharanMatrixComsec/mx-mediamtx/VirtualCICamera/commands"
-	"github.com/phadkeSharanMatrixComsec/mx-mediamtx/VirtualCICamera/streaming"
+	"github.com/mx-playground/virtual-ci-device/commands"
+	"github.com/mx-playground/virtual-ci-device/streaming"
 )
 
 func runVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, loop, verbose bool, model, productName string, framesH264 [][]streaming.NALUnitH264, framesH265 [][]streaming.NALUnitH265) {
