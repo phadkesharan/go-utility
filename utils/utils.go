@@ -20,6 +20,6 @@ func GetSequentialMAC(n int) string {
 	return fmt.Sprintf("99:99:99:99:99:%02x", n)
 }
 
-// func GetSequentialMACforNVR(n int) string {
-// 	return fmt.Sprintf("9999999999%02x", n)
-// }
+func GetSequentialMACforNVR(n int) string {
+	return fmt.Sprintf("9999999999%02x", n)
+}
