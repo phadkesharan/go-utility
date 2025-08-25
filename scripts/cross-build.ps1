@@ -22,24 +22,39 @@ $targets = @(
     "darwin/arm64"
 )
 
-foreach ($target in $targets) {
-    $parts = $target.Split("/")
-    $GOOS = $parts[0]
-    $GOARCH = $parts[1]
+# Save original env values
+$origGOOS = $env:GOOS
+$origGOARCH = $env:GOARCH
+$origCGO = $env:CGO_ENABLED
 
-    $binName = "$ProjectName-$GOOS-$GOARCH"
-    if ($GOOS -eq "windows") {
-        $binName = "$binName.exe"
+try {
+    foreach ($target in $targets) {
+        $parts = $target.Split("/")
+        $GOOS = $parts[0]
+        $GOARCH = $parts[1]
+
+        $binName = "$ProjectName-$GOOS-$GOARCH"
+        if ($GOOS -eq "windows") {
+            $binName = "$binName.exe"
+        }
+
+        Write-Host "Building for $GOOS/$GOARCH ..."
+
+        Push-Location $ProjectRoot
+        # Inline env so they don’t leak into session
+        $env:GOOS = $GOOS
+        $env:GOARCH = $GOARCH
+        $env:CGO_ENABLED = "0"
+
+        go build -o (Join-Path -Path $OutputDir -ChildPath $binName) .
+        Pop-Location
     }
-
-    Write-Host "Building for $GOOS/$GOARCH ..."
-    $env:GOOS = $GOOS
-    $env:GOARCH = $GOARCH
-    $env:CGO_ENABLED = "0"
-
-    Push-Location $ProjectRoot
-    go build -o (Join-Path -Path $OutputDir -ChildPath $binName) .
-    Pop-Location
+}
+finally {
+    # Restore env
+    $env:GOOS = $origGOOS
+    $env:GOARCH = $origGOARCH
+    $env:CGO_ENABLED = $origCGO
 }
 
 Write-Host "`n✅ All builds are in $OutputDir/"
