@@ -7,6 +7,7 @@ A Go-based virtual camera and NVR (Network Video Recorder) simulator for testing
 - Supports H.264 and H.265 codecs
 - Loop video files for continuous streaming
 - Virtual NVR mode
+- Events support with virtual NVR
 - Customizable camera model and product name
 - Adjustable FPS and verbose logging
 
@@ -50,7 +51,7 @@ go run . [flags]
 
 #### Common Flags
 - `-input`        : Path to input video file (H.264/H.265)
-- `-numCameras`   : Number of virtual cameras to run (default: 1)
+- `-numDevices`   : Number of virtual Devices to run (default: 1) (Camera/NVR)
 - `-server`       : SAMAS Recording Server address (default: 127.0.0.1:8151)
 - `-fps`          : Frames per second (default: 25)
 - `-codec`        : Codec type: h264 or h265 (default: h264)
@@ -59,6 +60,8 @@ go run . [flags]
 - `-model`        : Camera model (default: CIDR20FL60CW-S)
 - `-product`      : Product name (default: Matrix IP Camera)
 - `-nvr`          : Run as Virtual NVR instead of camera (default: false)
+- `-events`       : enable generating events for NVR (Periodic Motion Detection on/off event) (default false)
+- `-channels`     : NVR channels Number of cameras configured per NVR (default 2)
 
 Get supported Flags with help:
 ```sh
@@ -78,12 +81,17 @@ Run executable:
 #### Example
 Simulate 2 virtual cameras streaming an H.264 file:
 ```sh
-go run . -input videos/2MP_clock.h264 -numCameras 2 -server 127.0.0.1:8151 -fps 25 -codec h264 -loop
+go run . -input videos/2MP_clock.h264 -numDevices 2 -server 127.0.0.1:8151 -fps 25 -codec h264 -loop
 ```
 
 Run as a virtual NVR:
 ```sh
 go run . -input videos/2MP_clock.h264 -nvr
+```
+
+Run 2 NVRs 5 Cameras per NVR with events:
+```sh
+go run . -input videos/2MP_clock.h264 -numDevices 2 -nvr -events -channels 5
 ```
 
 ## Video Files
