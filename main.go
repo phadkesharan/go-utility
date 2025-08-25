@@ -15,17 +15,19 @@ import (
 
 func main() {
 	inputFile := flag.String("input", "videos/2MP_clock.h264", "Input H.264/H.265 file path")
-	numCameras := flag.Int("numCameras", 8, "Number of virtual cameras to run")
-	serverAddr := flag.String("server", "192.168.27.200:8151", "TCP server address")
-	// serverAddr := flag.String("server", "127.0.0.1:8151", "TCP server address")
+	numCameras := flag.Int("numCameras", 1, "Number of virtual cameras to run")
+	serverAddr := flag.String("server", "127.0.0.1:8151", "TCP server address")
 	fps := flag.Int("fps", 25, "Frames per second")
 	codec := flag.String("codec", "h264", "Codec type: h264 or h265")
 	loop := flag.Bool("loop", true, "Loop the video file")
 	verbose := flag.Bool("verbose", false, "Verbose output")
 	model := flag.String("model", "CIDR20FL60CW-S", "Camera model")
 	productName := flag.String("product", "Matrix IP Camera", "Product name")
-	nvr := flag.Bool("nvr", true, "Run as Virtual NVR instead of camera")
+
+	nvr := flag.Bool("nvr", false, "Run as Virtual NVR instead of camera")
 	events := flag.Bool("events", false, "Enable generating events")
+	nvrChannels := flag.Int("channels", 2, "Number of Cameras per NVR (Channel)")
+
 	flag.Parse()
 
 	if *inputFile == "" {
@@ -52,13 +54,13 @@ func main() {
 	for i := 1; i <= *numCameras; i++ {
 		if *codec == "h264" {
 			if *nvr {
-				go devices.RunVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil, *events)
+				go devices.RunVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil, *events, *nvrChannels)
 			} else {
 				go devices.RunVirtualCamera(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil)
 			}
 		} else {
 			if *nvr {
-				go devices.RunVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265, *events)
+				go devices.RunVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265, *events, *nvrChannels)
 			} else {
 				go devices.RunVirtualCamera(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265)
 			}
