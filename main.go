@@ -15,7 +15,7 @@ import (
 
 func main() {
 	inputFile := flag.String("input", "videos/2MP_clock.h264", "Input H.264/H.265 file path")
-	numCameras := flag.Int("numCameras", 1, "Number of virtual cameras to run")
+	numDevices := flag.Int("numDevices", 1, "Number of virtual devices to run")
 	serverAddr := flag.String("server", "127.0.0.1:8151", "TCP server address")
 	fps := flag.Int("fps", 25, "Frames per second")
 	codec := flag.String("codec", "h264", "Codec type: h264 or h265")
@@ -34,7 +34,7 @@ func main() {
 		log.Fatal("Please specify input file with -input flag")
 	}
 
-	log.Printf("Starting %d virtual cameras connecting to server: %s", *numCameras, *serverAddr)
+	log.Printf("Starting %d virtual devices connecting to server: %s", *numDevices, *serverAddr)
 
 	// Parse NAL units and group into frames at startup
 	var framesH264 [][]streaming.NALUnitH264
@@ -51,7 +51,7 @@ func main() {
 	signal.Notify(sigs, os.Interrupt, syscall.SIGTERM)
 
 	// Start each virtual camera in a separate goroutine
-	for i := 1; i <= *numCameras; i++ {
+	for i := 1; i <= *numDevices; i++ {
 		if *codec == "h264" {
 			if *nvr {
 				go devices.RunVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil, *events, *nvrChannels)
@@ -71,7 +71,7 @@ func main() {
 	if *nvr {
 		fmt.Println("Running as Virtual NVR")
 	} else {
-		log.Printf("All %d virtual cameras started", *numCameras)
+		log.Printf("All %d virtual devices started", *numDevices)
 	}
 
 	<-sigs // Wait for termination signal
