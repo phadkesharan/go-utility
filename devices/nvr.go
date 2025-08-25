@@ -124,7 +124,7 @@ func parseCommandAndRespond(conn net.Conn, streamControl utils.StreamControl, fp
 		conn.Write(resp)
 		log.Println("Responded to PLYBCK_SRCH_MNTH")
 	case commands.SEARCH_RCD_DATA:
-		resp := commands.BuildSearchRecordDataResponse(cmd.Args[2], cmd.Args[3], 4)
+		resp := commands.BuildSearchRecordDataResponse(cmd.Args[2], cmd.Args[3], 1)
 		conn.Write(resp)
 		log.Println("Responded to SEARCH_RCD_DATA")
 
