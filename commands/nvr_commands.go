@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"strconv"
+	"time"
 )
 
 const (
@@ -14,6 +15,7 @@ const (
 const (
 	HEALTH_STS      = "HEALTH_STS"
 	OTHR_SUP        = "OTHR_SUP"
+	RCV_EVT         = "RCV_EVT"
 	SEARCH_RCD_DATA = "SEARCH_RCD_DATA"
 )
 
@@ -166,5 +168,64 @@ func BuildSearchRecordResponseIndex(indexNumber int, start, end string, cameraNo
 	// HDD Partition (1 char)
 	buf.WriteString(fmt.Sprintf("%1d", partition))
 	buf.WriteByte(FSP)
+	return buf.Bytes()
+}
+
+func BuildRecieveEventRequest(did string, numEvents int, ismotionStartedEvent bool) []byte {
+	var buf bytes.Buffer
+	buf.WriteByte(SOM)
+	buf.WriteString(RCV_EVT)
+	buf.WriteByte(FSP)
+
+	// Status
+	buf.WriteString("0")
+	buf.WriteByte(FSP)
+
+	// DID
+	buf.WriteString(did)
+	buf.WriteByte(FSP)
+
+	// Multiple events encapsulated as SOI ... EOI blocks
+	for i := 0; i < numEvents; i++ {
+		buf.WriteByte(SOI)
+
+		// DATE_TIME (14 chars, e.g., DDMMYYYYHHMISS)
+		// Current time
+		currentDateTime := time.Now().Format("02012006150405")
+		buf.WriteString(currentDateTime)
+		buf.WriteByte(FSP)
+
+		// EVT_TYPE
+		// Camera event 1
+		buf.WriteString("1")
+		buf.WriteByte(FSP)
+
+		// EVT
+		// Event ID
+		// Motion_Detection 1
+		// Intrusion 16
+		buf.WriteString("1")
+		buf.WriteByte(FSP)
+
+		// INPUT_NO (2 chars, zero-padded)
+		buf.WriteString(fmt.Sprintf("%02d", i+1))
+		buf.WriteByte(FSP)
+
+		// STATE
+		if ismotionStartedEvent {
+			buf.WriteString("1")
+		} else {
+			buf.WriteString("0")
+		}
+		buf.WriteByte(FSP)
+
+		// Advance_Detail (can be empty)
+		buf.WriteString("0")
+		buf.WriteByte(FSP)
+
+		buf.WriteByte(EOI)
+	}
+
+	buf.WriteByte(EOM)
 	return buf.Bytes()
 }

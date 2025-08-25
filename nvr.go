@@ -9,7 +9,7 @@ import (
 	"github.com/mx-playground/virtual-ci-device/streaming"
 )
 
-func runVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, loop, verbose bool, model, productName string, framesH264 [][]streaming.NALUnitH264, framesH265 [][]streaming.NALUnitH265) {
+func runVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, loop, verbose bool, model, productName string, framesH264 [][]streaming.NALUnitH264, framesH265 [][]streaming.NALUnitH265, enableEvents bool) {
 	mac := getSequentialMAC(cameraNumber)
 
 	log.Printf("Camera %d: Starting with MAC %s", cameraNumber, mac)
@@ -66,7 +66,7 @@ func runVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, l
 		isPlayback:              false,
 	}
 
-	go longPoller(conn, did, &pollInterval, streamControl.readyToReceiveCommandCh)
+	go longPoller(conn, did, &pollInterval, streamControl.readyToReceiveCommandCh, enableEvents)
 
 	// Wait for signal from longPoller before proceeding
 	for range streamControl.readyToReceiveCommandCh {

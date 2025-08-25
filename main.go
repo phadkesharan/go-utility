@@ -47,7 +47,8 @@ func main() {
 	verbose := flag.Bool("verbose", false, "Verbose output")
 	model := flag.String("model", "CIDR20FL60CW-S", "Camera model")
 	productName := flag.String("product", "Matrix IP Camera", "Product name")
-	nvr := flag.Bool("nvr", false, "Run as Virtual NVR instead of camera")
+	nvr := flag.Bool("nvr", true, "Run as Virtual NVR instead of camera")
+	events := flag.Bool("events", true, "Enable generating events")
 	flag.Parse()
 
 	if *inputFile == "" {
@@ -74,13 +75,13 @@ func main() {
 	for i := 1; i <= *numCameras; i++ {
 		if *codec == "h264" {
 			if *nvr {
-				go runVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil)
+				go runVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil, *events)
 			} else {
 				go runVirtualCamera(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil)
 			}
 		} else {
 			if *nvr {
-				go runVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265)
+				go runVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265, *events)
 			} else {
 				go runVirtualCamera(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265)
 			}
