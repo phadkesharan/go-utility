@@ -9,38 +9,15 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/mx-playground/virtual-ci-device/devices"
 	"github.com/mx-playground/virtual-ci-device/streaming"
 )
 
-// randomMAC generates a random MAC address string
-func randomMAC() string {
-	b := make([]byte, 4)
-	// Set the first byte to a locally administered address (LAA)
-	b[0] = 0x02
-	for i := 1; i < 4; i++ {
-		b[i] = byte(time.Now().UnixNano() >> (8 * i) % 0xFF)
-	}
-	return fmt.Sprintf("99:99:%02x:%02x:%02x:%02x", b[0], b[1], b[2], b[3])
-}
-
-func getSequentialMAC(n int) string {
-	return fmt.Sprintf("99:99:99:99:99:%02x", n)
-}
-
-type StreamControl struct {
-	readyToReceiveCommandCh chan bool
-	stopLiveStreamCh        chan bool
-	stopPlaybackCh          chan bool
-	isStreaming             bool
-	isPlayback              bool
-}
-
-var currentDateTime string
-
 func main() {
 	inputFile := flag.String("input", "videos/2MP_clock.h264", "Input H.264/H.265 file path")
-	numCameras := flag.Int("numCameras", 1, "Number of virtual cameras to run")
-	serverAddr := flag.String("server", "127.0.0.1:8151", "TCP server address")
+	numCameras := flag.Int("numCameras", 8, "Number of virtual cameras to run")
+	serverAddr := flag.String("server", "192.168.27.200:8151", "TCP server address")
+	// serverAddr := flag.String("server", "127.0.0.1:8151", "TCP server address")
 	fps := flag.Int("fps", 25, "Frames per second")
 	codec := flag.String("codec", "h264", "Codec type: h264 or h265")
 	loop := flag.Bool("loop", true, "Loop the video file")
@@ -48,7 +25,7 @@ func main() {
 	model := flag.String("model", "CIDR20FL60CW-S", "Camera model")
 	productName := flag.String("product", "Matrix IP Camera", "Product name")
 	nvr := flag.Bool("nvr", true, "Run as Virtual NVR instead of camera")
-	events := flag.Bool("events", true, "Enable generating events")
+	events := flag.Bool("events", false, "Enable generating events")
 	flag.Parse()
 
 	if *inputFile == "" {
@@ -75,15 +52,15 @@ func main() {
 	for i := 1; i <= *numCameras; i++ {
 		if *codec == "h264" {
 			if *nvr {
-				go runVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil, *events)
+				go devices.RunVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil, *events)
 			} else {
-				go runVirtualCamera(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil)
+				go devices.RunVirtualCamera(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil)
 			}
 		} else {
 			if *nvr {
-				go runVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265, *events)
+				go devices.RunVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265, *events)
 			} else {
-				go runVirtualCamera(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265)
+				go devices.RunVirtualCamera(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265)
 			}
 		}
 		time.Sleep(100 * time.Millisecond)

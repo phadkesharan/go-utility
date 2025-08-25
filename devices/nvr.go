@@ -1,4 +1,4 @@
-package main
+package devices
 
 import (
 	"log"
@@ -7,10 +7,11 @@ import (
 
 	"github.com/mx-playground/virtual-ci-device/commands"
 	"github.com/mx-playground/virtual-ci-device/streaming"
+	"github.com/mx-playground/virtual-ci-device/utils"
 )
 
-func runVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, loop, verbose bool, model, productName string, framesH264 [][]streaming.NALUnitH264, framesH265 [][]streaming.NALUnitH265, enableEvents bool) {
-	mac := getSequentialMAC(cameraNumber)
+func RunVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, loop, verbose bool, model, productName string, framesH264 [][]streaming.NALUnitH264, framesH265 [][]streaming.NALUnitH265, enableEvents bool) {
+	mac := utils.GetSequentialMAC(cameraNumber)
 
 	log.Printf("Camera %d: Starting with MAC %s", cameraNumber, mac)
 
@@ -58,18 +59,11 @@ func runVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, l
 
 	time.Sleep(5 * time.Second) // Wait for server to process login
 
-	streamControl := StreamControl{
-		readyToReceiveCommandCh: make(chan bool, 1),
-		stopLiveStreamCh:        make(chan bool, 1),
-		stopPlaybackCh:          make(chan bool, 1),
-		isStreaming:             false,
-		isPlayback:              false,
-	}
-
-	go longPoller(conn, did, &pollInterval, streamControl.readyToReceiveCommandCh, enableEvents)
+	streamControl := utils.NewStreamControl()
+	go longPoller(conn, did, &pollInterval, streamControl.ReadyToReceiveCommandCh, enableEvents)
 
 	// Wait for signal from longPoller before proceeding
-	for range streamControl.readyToReceiveCommandCh {
+	for range streamControl.ReadyToReceiveCommandCh {
 		commandConn := ackDidAndGetStreamConn(serverAddr, did)
 
 		if commandConn == nil {
@@ -80,7 +74,7 @@ func runVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, l
 	}
 }
 
-func parseCommandAndRespond(conn net.Conn, streamControl StreamControl, fps, cameraNumber int, codec string, loop, verbose bool, framesH264 [][]streaming.NALUnitH264, framesH265 [][]streaming.NALUnitH265) {
+func parseCommandAndRespond(conn net.Conn, streamControl utils.StreamControl, fps, cameraNumber int, codec string, loop, verbose bool, framesH264 [][]streaming.NALUnitH264, framesH265 [][]streaming.NALUnitH265) {
 	cmdBuf := make([]byte, 256)
 	n, err := conn.Read(cmdBuf)
 	if err != nil {
@@ -91,7 +85,7 @@ func parseCommandAndRespond(conn net.Conn, streamControl StreamControl, fps, cam
 
 	switch cmd.Name {
 	case commands.HEALTH_STS:
-		resp := commands.BuildCommandResponseMultiValueNVR("0", commands.OnesString(96), commands.OnesString(96), commands.OnesString(4), commands.OnesString(96), commands.OnesString(96))
+		resp := commands.BuildCommandResponseMultiValueNVR("0", commands.OnesString(96), commands.OnesString(96), commands.OnesString(96), commands.OnesString(96), commands.OnesString(96))
 		conn.Write(resp)
 		log.Println("Responded to Health Status")
 	case commands.GET_DATE_TIME:
@@ -112,18 +106,18 @@ func parseCommandAndRespond(conn net.Conn, streamControl StreamControl, fps, cam
 		resp := commands.BuildCommandResponse("0", "OK")
 		conn.Write(resp)
 		log.Println("Responded to SRT_LV_STRM")
-		if !streamControl.isStreaming {
-			go streaming.StreamVideoFromFrames(fps, cameraNumber, codec, loop, verbose, conn, streamControl.stopLiveStreamCh, framesH264, framesH265)
-			streamControl.isStreaming = true
+		if !streamControl.IsStreaming {
+			go streaming.StreamVideoFromFrames(fps, cameraNumber, codec, loop, verbose, conn, streamControl.StopLiveStreamCh, framesH264, framesH265)
+			streamControl.IsStreaming = true
 		}
 	case commands.STP_LV_STRM:
 		resp := commands.BuildCommandResponse("0", "OK")
 		conn.Write(resp)
 		log.Println("Responded to STP_LV_STRM")
-		if streamControl.isStreaming {
-			streamControl.stopLiveStreamCh <- true
+		if streamControl.IsStreaming {
+			streamControl.StopLiveStreamCh <- true
 			log.Println("Stopping live stream")
-			streamControl.isStreaming = false
+			streamControl.IsStreaming = false
 		}
 	case commands.PLYBCK_SRCH_MNTH:
 		resp := commands.BuildCommandResponseMultiValueNVR("0", commands.BuildMonthAllDaysTrue())
@@ -145,16 +139,16 @@ func parseCommandAndRespond(conn net.Conn, streamControl StreamControl, fps, cam
 	case commands.PLY_RCD_STRM, commands.RSM_PLY_RCD_STRM:
 		resp := commands.BuildCommandResponse("0", "OK")
 		conn.Write(resp)
-		if !streamControl.isPlayback {
-			go streaming.StreamVideoFromFrames(fps, cameraNumber, codec, loop, verbose, conn, streamControl.stopPlaybackCh, framesH264, framesH265)
-			streamControl.isPlayback = true
+		if !streamControl.IsPlayback {
+			go streaming.StreamVideoFromFrames(fps, cameraNumber, codec, loop, verbose, conn, streamControl.StopPlaybackCh, framesH264, framesH265)
+			streamControl.IsPlayback = true
 		}
 		log.Println("Responded to PLY_RCD_STRM")
 	case commands.STP_RCD_STRM, commands.PAUSE_RCD_STRM:
 		resp := commands.BuildCommandResponseMultiValue("0")
 		conn.Write(resp)
-		if streamControl.isPlayback {
-			streamControl.stopPlaybackCh <- true
+		if streamControl.IsPlayback {
+			streamControl.StopPlaybackCh <- true
 			log.Println("Stopping playback")
 		}
 		log.Println("Responded to STP_RCD_STRM")

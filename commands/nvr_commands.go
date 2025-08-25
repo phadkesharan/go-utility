@@ -42,7 +42,7 @@ func BuildLoginRequestNVR(mac, product, model string) []byte {
 		"22",     // 6. Comm Revision (2)
 		"08",     // 7. Response Time (2)
 		"00",     // 8. KLV Time (2)
-		"16",     // 9. Max Cameras (2)
+		"64",     // 9. Max Cameras (2)
 		"00",     // 10. Max Analog Cameras (2)
 		"16",     // 11. Max IP Cameras (2)
 		"00",     // 12. Configured Analog Cameras (2)
