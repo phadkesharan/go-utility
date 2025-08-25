@@ -1,6 +1,6 @@
 # Virtual CI Device
 
-A Go-based virtual camera and NVR (Network Video Recorder) simulator for testing and development. This tool can simulate multiple virtual cameras streaming H.264/H.265 video files to a TCP server, or act as a virtual NVR.
+A Go-based virtual camera and NVR (Network Video Recorder) simulator for testing and development. This tool can simulate multiple virtual cameras streaming H.264/H.265 video files to SAMAS Recording server, or act as a virtual NVR.
 
 ## Features
 - Simulate multiple virtual cameras streaming video
