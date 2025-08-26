@@ -10,8 +10,8 @@ import (
 	"github.com/mx-playground/virtual-ci-device/utils"
 )
 
-func RunVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, loop, verbose bool, model, productName string, framesH264 [][]streaming.NALUnitH264, framesH265 [][]streaming.NALUnitH265, enableEvents bool, nvrChannels int) {
-	mac := utils.GetSequentialMACforNVR(cameraNumber)
+func RunVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, loop, verbose bool, model, productName string, framesH264 [][]streaming.NALUnitH264, framesH265 [][]streaming.NALUnitH265, enableEvents bool, nvrChannels int, baseMACAddress string) {
+	mac := utils.GetSequentialMACforNVR(baseMACAddress, cameraNumber)
 
 	log.Printf("Camera %d: Starting with MAC %s", cameraNumber, mac)
 

@@ -1,0 +1,13 @@
+input: "videos/2MP_clock.h264"
+numDevices: 10
+server: "127.0.0.1:8151"
+baseMac: "99:99:99:99:00:00"
+fps: 25
+codec: "h264"
+loop: true
+verbose: false
+model: "CIDR20FL60CW-S"
+product: "Matrix IP Camera"
+nvr: true
+events: false
+channels: 2

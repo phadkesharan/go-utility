@@ -11,36 +11,30 @@ import (
 
 	"github.com/mx-playground/virtual-ci-device/devices"
 	"github.com/mx-playground/virtual-ci-device/streaming"
+	"github.com/mx-playground/virtual-ci-device/utils"
 )
 
 func main() {
-	inputFile := flag.String("input", "videos/2MP_clock.h264", "Input H.264/H.265 file path")
-	numDevices := flag.Int("numDevices", 1, "Number of virtual devices to run")
-	serverAddr := flag.String("server", "127.0.0.1:8151", "TCP server address")
-	fps := flag.Int("fps", 25, "Frames per second")
-	codec := flag.String("codec", "h264", "Codec type: h264 or h265")
-	loop := flag.Bool("loop", true, "Loop the video file")
-	verbose := flag.Bool("verbose", false, "Verbose output")
-	model := flag.String("model", "CIDR20FL60CW-S", "Camera model")
-	productName := flag.String("product", "Matrix IP Camera", "Product name")
-
-	nvr := flag.Bool("nvr", false, "Run as Virtual NVR instead of camera")
-	events := flag.Bool("events", false, "Enable generating events")
-	nvrChannels := flag.Int("channels", 2, "Number of Cameras per NVR (Channel)")
-
+	configFile := flag.String("config", "config.yml", "Path to config file")
 	flag.Parse()
 
-	if *inputFile == "" {
+	conf, err := utils.LoadConfig(*configFile)
+
+	if err != nil {
+		log.Fatal("Error loading config:", err)
+	}
+
+	if conf.InputFile == "" {
 		log.Fatal("Please specify input file with -input flag")
 	}
 
-	log.Printf("Starting %d virtual devices connecting to server: %s", *numDevices, *serverAddr)
+	log.Printf("Starting %d virtual devices connecting to server: %s", conf.NumDevices, conf.ServerAddr)
 
 	// Parse NAL units and group into frames at startup
 	var framesH264 [][]streaming.NALUnitH264
 	var framesH265 [][]streaming.NALUnitH265
 
-	framesH264, framesH265, err := streaming.ReadFileandParseNALUnits(inputFile, codec)
+	framesH264, framesH265, err = streaming.ReadFileandParseNALUnits(&conf.InputFile, &conf.Codec)
 	if err != nil {
 		log.Fatalf("Failed to read and parse NAL units: %v", err)
 		return
@@ -51,27 +45,27 @@ func main() {
 	signal.Notify(sigs, os.Interrupt, syscall.SIGTERM)
 
 	// Start each virtual camera in a separate goroutine
-	for i := 1; i <= *numDevices; i++ {
-		if *codec == "h264" {
-			if *nvr {
-				go devices.RunVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil, *events, *nvrChannels)
+	for i := 1; i <= conf.NumDevices; i++ {
+		if conf.Codec == "h264" {
+			if conf.NVR {
+				go devices.RunVirtualNVR(i, conf.ServerAddr, conf.FPS, conf.Codec, conf.Loop, conf.Verbose, conf.Model, conf.ProductName, framesH264, nil, conf.Events, conf.NVRChannels, conf.BaseMacAddress)
 			} else {
-				go devices.RunVirtualCamera(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, framesH264, nil)
+				go devices.RunVirtualCamera(i, conf.ServerAddr, conf.FPS, conf.Codec, conf.Loop, conf.Verbose, conf.Model, conf.ProductName, framesH264, nil)
 			}
 		} else {
-			if *nvr {
-				go devices.RunVirtualNVR(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265, *events, *nvrChannels)
+			if conf.NVR {
+				go devices.RunVirtualNVR(i, conf.ServerAddr, conf.FPS, conf.Codec, conf.Loop, conf.Verbose, conf.Model, conf.ProductName, nil, framesH265, conf.Events, conf.NVRChannels, conf.BaseMacAddress)
 			} else {
-				go devices.RunVirtualCamera(i, *serverAddr, *fps, *codec, *loop, *verbose, *model, *productName, nil, framesH265)
+				go devices.RunVirtualCamera(i, conf.ServerAddr, conf.FPS, conf.Codec, conf.Loop, conf.Verbose, conf.Model, conf.ProductName, nil, framesH265)
 			}
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
 
-	if *nvr {
+	if conf.NVR {
 		fmt.Println("Running as Virtual NVR")
 	} else {
-		log.Printf("All %d virtual devices started", *numDevices)
+		log.Printf("All %d virtual devices started", conf.NumDevices)
 	}
 
 	<-sigs // Wait for termination signal
