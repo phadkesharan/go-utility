@@ -2,6 +2,7 @@ package utils
 
 import (
 	"fmt"
+	"strconv"
 	"time"
 )
 
@@ -20,6 +21,14 @@ func GetSequentialMAC(n int) string {
 	return fmt.Sprintf("99:99:99:99:99:%02x", n)
 }
 
-func GetSequentialMACforNVR(n int) string {
-	return fmt.Sprintf("9999999999%02x", n)
+func GetSequentialMACforNVR(baseMACaddress string, index int) string {
+	// Remove colons from the MAC address
+	cleanMAC := ""
+	for _, c := range baseMACaddress {
+		if c != ':' {
+			cleanMAC += string(c)
+		}
+	}
+	i, _ := strconv.Atoi(cleanMAC)
+	return strconv.Itoa(i + index)
 }
