@@ -7,27 +7,37 @@ A Go-based virtual camera and NVR (Network Video Recorder) simulator for testing
 - Supports H.264 and H.265 codecs
 - Loop video files for continuous streaming
 - Virtual NVR mode
-- Events support with virtual NVR
+- Customizable Events support with virtual NVR
 - Customizable camera model and product name
 - Adjustable FPS and verbose logging
 
 ## Directory Structure
 ```
 .
-├── camera.go
-├── go.mod
-├── main.go
-├── nvr.go
 ├── commands/
 │   ├── commands.go
 │   ├── nvr_commands.go
 │   └── playback_commands.go
+├── devices/
+│   ├── camera.go
+│   └── nvr.go
+├── scripts/
+│   └── cross-build.ps1
 ├── streaming/
 │   ├── codecH264.go
 │   ├── codecH265.go
 │   └── stream.go
+├── utils/
+│   ├── config.go
+│   ├── types.go
+│   └── utils.go
 ├── videos/
-│   ├── *.h264, *.h265, *.mp4 (sample video files)
+│   ├── 2MP_clock_hevc.h265
+│   └── 2MP_clock.h264
+├── config.yml
+├── go.mod
+├── go.sum
+├── main.go
 └── README.md
 ```
 
@@ -44,28 +54,15 @@ cd virtual-ci-device
 ```
 
 ### Usage
-Run the virtual camera(s) or NVR:
-```sh
-go run . [flags]
-```
 
-#### Common Flags
-- `-input`        : Path to input video file (H.264/H.265)
-- `-numDevices`   : Number of virtual Devices to run (default: 1) (Camera/NVR)
-- `-server`       : SAMAS Recording Server address (default: 127.0.0.1:8151)
-- `-fps`          : Frames per second (default: 25)
-- `-codec`        : Codec type: h264 or h265 (default: h264)
-- `-loop`         : Loop the video file (default: true)
-- `-verbose`      : Verbose output (default: false)
-- `-model`        : Camera model (default: CIDR20FL60CW-S)
-- `-product`      : Product name (default: Matrix IP Camera)
-- `-nvr`          : Run as Virtual NVR instead of camera (default: false)
-- `-events`       : enable generating events for NVR (Periodic Motion Detection on/off event) (default false)
-- `-channels`     : NVR channels Number of cameras configured per NVR (default 2)
+The application is configured via a YAML config file (default: [config.yml](cci:7://file:///c:/Users/sharan.phadke/Documents/Projects/VirtualCIDevice/config.yml:0:0-0:0)). You can specify a different config file path using the `-config` flag.
 
-Get supported Flags with help:
+### Running the Virtual CI Device
+
+Run the virtual camera(s) or NVR with the default config file:
+
 ```sh
-go run . -help
+go run . -config config.yml
 ```
 
 Build Standalone executable:
@@ -78,21 +75,42 @@ Run executable:
 .\virtual-ci-device.exe [flags]
 ```
 
-#### Example
-Simulate 2 virtual cameras streaming an H.264 file:
-```sh
-go run . -input videos/2MP_clock.h264 -numDevices 2 -server 127.0.0.1:8151 -fps 25 -codec h264 -loop
-```
+### Configuration File Options
 
-Run as a virtual NVR:
-```sh
-go run . -input videos/2MP_clock.h264 -nvr
-```
+The config file supports the following options:
 
-Run 2 NVRs 5 Cameras per NVR with events:
-```sh
-go run . -input videos/2MP_clock.h264 -numDevices 2 -nvr -events -channels 5
-```
+- **input** (`string`): Path to input video file (H.264/H.265)
+- **numDevices** (`int`): Number of virtual devices to run (cameras or NVRs)
+- **server** (`string`): SAMAS Recording Server address *(default: `127.0.0.1:8151`)*
+- **baseMac** (`string`): Base MAC address for virtual devices
+- **fps** (`int`): Frames per second *(default: `25`)*
+- **codec** (`string`): Codec type: `h264` or `h265` *(default: `h264`)*
+- **loop** (`bool`): Loop the video file *(default: `true`)*
+- **verbose** (`bool`): Verbose output *(default: `false`)*
+- **model** (`string`): Camera model *(default: `CIDR20FL60CW-S`)*
+- **product** (`string`): Product name *(default: `Matrix IP Camera`)*
+- **nvr** (`bool`): Run as Virtual NVR instead of camera *(default: `false`)*
+- **channels** (`int`): Number of cameras configured per NVR *(default: `2`)*
+- **channelEvent** (`object`): Event configuration for NVR channels:
+  - **isEnabled** (`bool`): Enable events *(default: `false`)*
+  - **eventType** (`string`): Event type (e.g., `TripWire`)
+  - **eventState** (`bool`): Initial event state
+  - **toggleEventState** (`bool`): Toggle event state periodically
+  - **eventFrequency** (`int`): Frequency of event toggling
+
+#### NVR Channel Event types
+
+The following event types are supported for NVR channels:
+
+| Event Type | ID | Description |
+|------------|----| ------------|
+| Motion_Detection | 1 | Motion detection events |
+| View_Tamper | 2 | Camera tampering events |
+| Connectivity | 9 | Device connectivity events |
+| TripWire | 15 | Trip wire crossing events |
+| Intrusion | 16 | Intrusion detection events |
+| AudioException | 17 | Audio anomaly events |
+| PresetPositionChange | 19 | PTZ preset position change events |
 
 ## Video Files
 Sample video files are provided in the `videos/` directory. You can add your own H.264/H.265 files for testing.
