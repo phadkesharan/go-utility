@@ -10,7 +10,7 @@ import (
 	"github.com/mx-playground/virtual-ci-device/utils"
 )
 
-func RunVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, loop, verbose bool, model, productName string, framesH264 [][]streaming.NALUnitH264, framesH265 [][]streaming.NALUnitH265, enableEvents bool, nvrChannels int, baseMACAddress string) {
+func RunVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, loop, verbose bool, model, productName string, framesH264 [][]streaming.NALUnitH264, framesH265 [][]streaming.NALUnitH265, nvrChannels int, baseMACAddress string, channelEvent utils.ChannelEvent) {
 	mac := utils.GetSequentialMACforNVR(baseMACAddress, cameraNumber)
 
 	log.Printf("Camera %d: Starting with MAC %s", cameraNumber, mac)
@@ -60,7 +60,11 @@ func RunVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, l
 	time.Sleep(5 * time.Second) // Wait for server to process login
 
 	streamControl := utils.NewStreamControl()
-	go longPoller(conn, did, &pollInterval, streamControl.ReadyToReceiveCommandCh, enableEvents)
+	go longPoller(conn, did, &pollInterval, streamControl.ReadyToReceiveCommandCh)
+
+	if channelEvent.IsEnabled {
+		go eventLoop(conn, did, channelEvent)
+	}
 
 	// Wait for signal from longPoller before proceeding
 	for range streamControl.ReadyToReceiveCommandCh {
@@ -160,5 +164,23 @@ func parseCommandAndRespond(conn net.Conn, streamControl utils.StreamControl, fp
 
 	default:
 		log.Printf("Unknown command: %s", cmd.Name)
+	}
+}
+
+func eventLoop(conn net.Conn, did string, event utils.ChannelEvent) {
+	for {
+		log.Println("Sending events")
+		sendEvent := commands.BuildRecieveEventRequest(did, 1, event)
+
+		if event.ToggleEventState {
+			event.EventState = !event.EventState
+		}
+
+		if _, err := conn.Write(sendEvent); err != nil {
+			log.Println("Send event error:", err)
+			return
+		}
+
+		time.Sleep(time.Duration(event.EventFrequency) * time.Second)
 	}
 }

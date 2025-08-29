@@ -48,13 +48,13 @@ func main() {
 	for i := 1; i <= conf.NumDevices; i++ {
 		if conf.Codec == "h264" {
 			if conf.NVR {
-				go devices.RunVirtualNVR(i, conf.ServerAddr, conf.FPS, conf.Codec, conf.Loop, conf.Verbose, conf.Model, conf.ProductName, framesH264, nil, conf.Events, conf.NVRChannels, conf.BaseMacAddress)
+				go devices.RunVirtualNVR(i, conf.ServerAddr, conf.FPS, conf.Codec, conf.Loop, conf.Verbose, conf.Model, conf.ProductName, framesH264, nil, conf.NVRChannels, conf.BaseMacAddress, conf.ChannelEvent)
 			} else {
 				go devices.RunVirtualCamera(i, conf.ServerAddr, conf.FPS, conf.Codec, conf.Loop, conf.Verbose, conf.Model, conf.ProductName, framesH264, nil)
 			}
 		} else {
 			if conf.NVR {
-				go devices.RunVirtualNVR(i, conf.ServerAddr, conf.FPS, conf.Codec, conf.Loop, conf.Verbose, conf.Model, conf.ProductName, nil, framesH265, conf.Events, conf.NVRChannels, conf.BaseMacAddress)
+				go devices.RunVirtualNVR(i, conf.ServerAddr, conf.FPS, conf.Codec, conf.Loop, conf.Verbose, conf.Model, conf.ProductName, nil, framesH265, conf.NVRChannels, conf.BaseMacAddress, conf.ChannelEvent)
 			} else {
 				go devices.RunVirtualCamera(i, conf.ServerAddr, conf.FPS, conf.Codec, conf.Loop, conf.Verbose, conf.Model, conf.ProductName, nil, framesH265)
 			}

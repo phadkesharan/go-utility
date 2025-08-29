@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strconv"
 	"time"
+
+	"github.com/mx-playground/virtual-ci-device/utils"
 )
 
 const (
@@ -171,7 +173,7 @@ func BuildSearchRecordResponseIndex(indexNumber int, start, end string, cameraNo
 	return buf.Bytes()
 }
 
-func BuildRecieveEventRequest(did string, numEvents int, ismotionStartedEvent bool) []byte {
+func BuildRecieveEventRequest(did string, numEvents int, event utils.ChannelEvent) []byte {
 	var buf bytes.Buffer
 	buf.WriteByte(SOM)
 	buf.WriteString(RCV_EVT)
@@ -195,16 +197,14 @@ func BuildRecieveEventRequest(did string, numEvents int, ismotionStartedEvent bo
 		buf.WriteString(currentDateTime)
 		buf.WriteByte(FSP)
 
-		// EVT_TYPE
+		// EVT_TYPE Device
 		// Camera event 1
 		buf.WriteString("1")
 		buf.WriteByte(FSP)
 
 		// EVT
-		// Event ID
-		// Motion_Detection 1
-		// Intrusion 16
-		buf.WriteString("1")
+		// Channel events Event ID
+		buf.WriteString(getChannelEventID(event.EventType))
 		buf.WriteByte(FSP)
 
 		// INPUT_NO (2 chars, zero-padded)
@@ -212,7 +212,7 @@ func BuildRecieveEventRequest(did string, numEvents int, ismotionStartedEvent bo
 		buf.WriteByte(FSP)
 
 		// STATE
-		if ismotionStartedEvent {
+		if event.EventState {
 			buf.WriteString("1")
 		} else {
 			buf.WriteString("0")
@@ -228,4 +228,25 @@ func BuildRecieveEventRequest(did string, numEvents int, ismotionStartedEvent bo
 
 	buf.WriteByte(EOM)
 	return buf.Bytes()
+}
+
+func getChannelEventID(eventType string) string {
+	switch eventType {
+	case "Motion_Detection":
+		return "1"
+	case "View_Tamper":
+		return "2"
+	case "Connectivity":
+		return "9"
+	case "TripWire":
+		return "15"
+	case "Intrusion":
+		return "16"
+	case "AudioException":
+		return "17"
+	case "PresetPositionChange":
+		return "19"
+	default:
+		return "0"
+	}
 }

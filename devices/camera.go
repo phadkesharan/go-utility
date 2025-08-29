@@ -62,7 +62,7 @@ func RunVirtualCamera(cameraNumber int, serverAddr string, fps int, codec string
 
 	// Continue long polling in background
 	// Poll until status=1, then open new conn for ACK_DID and command serving
-	go longPoller(conn, did, &pollInterval, streamControl.ReadyToReceiveCommandCh, false)
+	go longPoller(conn, did, &pollInterval, streamControl.ReadyToReceiveCommandCh)
 
 	// Wait for signal from longPoller before proceeding
 	for range streamControl.ReadyToReceiveCommandCh {
@@ -172,10 +172,10 @@ func waitForStreamAndServe(conn net.Conn, streamControl utils.StreamControl, fps
 }
 
 // Long polling loop
-func longPoller(conn net.Conn, did string, pollInterval *int, startCommandChannel chan bool, enableEvents bool) {
-	eventCounter := 0
-	eventFrequency := 5
-	isMotionStarted := false
+func longPoller(conn net.Conn, did string, pollInterval *int, startCommandChannel chan bool) {
+	// eventCounter := 0
+	// eventFrequency := 5
+	// isMotionStarted := false
 	for {
 		pollReq := commands.BuildPollRequest(did)
 		conn.Write(pollReq)
@@ -187,17 +187,17 @@ func longPoller(conn net.Conn, did string, pollInterval *int, startCommandChanne
 		}
 		status := commands.ParsePollResponse(resp[:n])
 
-		if enableEvents && eventCounter == eventFrequency {
-			log.Println("Sending events")
-			sendEvent := commands.BuildRecieveEventRequest(did, 1, !isMotionStarted)
-			isMotionStarted = !isMotionStarted
+		// if enableEvents && eventCounter == eventFrequency {
+		// 	log.Println("Sending events")
+		// 	sendEvent := commands.BuildRecieveEventRequest(did, 1, !isMotionStarted)
+		// 	isMotionStarted = !isMotionStarted
 
-			if _, err := conn.Write(sendEvent); err != nil {
-				log.Println("Send event error:", err)
-				return
-			}
-			eventCounter = 0
-		}
+		// 	if _, err := conn.Write(sendEvent); err != nil {
+		// 		log.Println("Send event error:", err)
+		// 		return
+		// 	}
+		// 	eventCounter = 0
+		// }
 
 		if status > 0 {
 			log.Println("Received status=", status, ", ready for streaming")
@@ -208,6 +208,6 @@ func longPoller(conn net.Conn, did string, pollInterval *int, startCommandChanne
 		log.Printf("Long poll response: %q, status=%d", resp[:n], status)
 		// Sleep for poll interval
 		time.Sleep(time.Duration(*pollInterval) * time.Second)
-		eventCounter++
+		// eventCounter++
 	}
 }

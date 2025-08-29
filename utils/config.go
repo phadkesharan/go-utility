@@ -7,19 +7,27 @@ import (
 )
 
 type Config struct {
-	InputFile      string `yaml:"input"`
-	NumDevices     int    `yaml:"numDevices"`
-	ServerAddr     string `yaml:"server"`
-	BaseMacAddress string `yaml:"baseMac"`
-	FPS            int    `yaml:"fps"`
-	Codec          string `yaml:"codec"`
-	Loop           bool   `yaml:"loop"`
-	Verbose        bool   `yaml:"verbose"`
-	Model          string `yaml:"model"`
-	ProductName    string `yaml:"product"`
-	NVR            bool   `yaml:"nvr"`
-	Events         bool   `yaml:"events"`
-	NVRChannels    int    `yaml:"channels"`
+	InputFile      string       `yaml:"input"`
+	NumDevices     int          `yaml:"numDevices"`
+	ServerAddr     string       `yaml:"server"`
+	BaseMacAddress string       `yaml:"baseMac"`
+	FPS            int          `yaml:"fps"`
+	Codec          string       `yaml:"codec"`
+	Loop           bool         `yaml:"loop"`
+	Verbose        bool         `yaml:"verbose"`
+	Model          string       `yaml:"model"`
+	ProductName    string       `yaml:"product"`
+	NVR            bool         `yaml:"nvr"`
+	NVRChannels    int          `yaml:"channels"`
+	ChannelEvent   ChannelEvent `yaml:"channelEvent"`
+}
+
+type ChannelEvent struct {
+	IsEnabled        bool   `yaml:"isEnabled"`
+	EventType        string `yaml:"eventType"`
+	EventState       bool   `yaml:"eventState"`
+	ToggleEventState bool   `yaml:"toggleEventState"`
+	EventFrequency   int    `yaml:"eventFrequency"`
 }
 
 // LoadConfig reads a YAML config file and unmarshals it into a Config struct
@@ -67,9 +75,6 @@ func UpdateWithDefaultValues(conf *Config) {
 	}
 	if !conf.NVR {
 		conf.NVR = false
-	}
-	if !conf.Events {
-		conf.Events = false
 	}
 	if conf.NVRChannels == 0 {
 		conf.NVRChannels = 2
