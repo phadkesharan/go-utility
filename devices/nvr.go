@@ -10,8 +10,8 @@ import (
 	"github.com/mx-playground/virtual-ci-device/utils"
 )
 
-func RunVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, loop, verbose bool, model, productName string, framesH264 [][]streaming.NALUnitH264, framesH265 [][]streaming.NALUnitH265, nvrChannels int, baseMACAddress string, channelEvent utils.ChannelEvent) {
-	mac := utils.GetSequentialMACforNVR(baseMACAddress, cameraNumber)
+func RunVirtualNVR(cameraNumber int, conf utils.Config, framesH264 [][]streaming.NALUnitH264, framesH265 [][]streaming.NALUnitH265) {
+	mac := utils.GetSequentialMACforNVR(conf.BaseMacAddress, cameraNumber)
 
 	log.Printf("Camera %d: Starting with MAC %s", cameraNumber, mac)
 
@@ -24,14 +24,14 @@ func RunVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, l
 	for {
 		// Connect to server
 		var err error
-		conn, err = net.Dial("tcp", serverAddr)
+		conn, err = net.Dial("tcp", conf.ServerAddr)
 		if err != nil {
 			log.Printf("Camera %d: TCP connect error: %v", cameraNumber, err)
 			time.Sleep(5 * time.Second)
 			continue
 		}
 
-		loginReq := commands.BuildLoginRequestNVR(mac, productName, model, nvrChannels)
+		loginReq := commands.BuildLoginRequestNVR(mac, conf.ProductName, conf.Model, conf.NVRChannels)
 		conn.Write(loginReq)
 		log.Printf("Camera %d: loginReq: %q", cameraNumber, loginReq)
 		log.Printf("Camera %d: Sent REQ_LOG", cameraNumber)
@@ -62,19 +62,19 @@ func RunVirtualNVR(cameraNumber int, serverAddr string, fps int, codec string, l
 	streamControl := utils.NewStreamControl()
 	go longPoller(conn, did, &pollInterval, streamControl.ReadyToReceiveCommandCh)
 
-	if channelEvent.IsEnabled {
-		go eventLoop(conn, did, channelEvent)
+	if conf.ChannelEvent.IsEnabled {
+		go eventLoop(conn, did, conf.ChannelEvent)
 	}
 
 	// Wait for signal from longPoller before proceeding
 	for range streamControl.ReadyToReceiveCommandCh {
-		commandConn := ackDidAndGetStreamConn(serverAddr, did)
+		commandConn := ackDidAndGetStreamConn(conf.ServerAddr, did)
 
 		if commandConn == nil {
 			log.Printf("Camera %d: Failed to get command connection", cameraNumber)
 			continue
 		}
-		parseCommandAndRespond(commandConn, streamControl, fps, cameraNumber, codec, loop, verbose, framesH264, framesH265)
+		parseCommandAndRespond(commandConn, streamControl, conf.FPS, cameraNumber, conf.Codec, conf.Loop, conf.Verbose, framesH264, framesH265)
 	}
 }
 
