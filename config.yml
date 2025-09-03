@@ -16,3 +16,6 @@ channelEvent:
   eventState: true
   toggleEventState: false
   eventFrequency: 10
+tls:
+  isEnabled: false
+  caFile: ""

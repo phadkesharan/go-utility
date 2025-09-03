@@ -1,10 +1,43 @@
 package utils
 
 import (
+	"crypto/tls"
+	"crypto/x509"
 	"fmt"
+	"net"
+	"os"
 	"strconv"
 	"time"
 )
+
+func ConnectTCP(config Config, timeout int) (net.Conn, error) {
+	if config.TLSConfiguration.IsEnabled {
+		var caCertPool *x509.CertPool
+
+		// Load CA cert if provided
+		if config.TLSConfiguration.CAFile != "" {
+			caCert, err := os.ReadFile(config.TLSConfiguration.CAFile)
+			if err != nil {
+				return nil, fmt.Errorf("failed to read CA file: %w", err)
+			}
+			caCertPool = x509.NewCertPool()
+			if !caCertPool.AppendCertsFromPEM(caCert) {
+				return nil, fmt.Errorf("failed to append CA cert")
+			}
+		}
+
+		tlsCfg := &tls.Config{
+			RootCAs:            caCertPool,
+			MinVersion:         tls.VersionTLS12,
+			InsecureSkipVerify: caCertPool == nil, // fallback for self-signed/no CA
+		}
+
+		dialer := &net.Dialer{Timeout: time.Duration(timeout) * time.Second}
+		return tls.DialWithDialer(dialer, "tcp", config.ServerAddr, tlsCfg)
+	}
+
+	return net.DialTimeout("tcp", config.ServerAddr, time.Duration(timeout)*time.Second)
+}
 
 // randomMAC generates a random MAC address string
 func RandomMAC() string {

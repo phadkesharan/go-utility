@@ -7,19 +7,20 @@ import (
 )
 
 type Config struct {
-	InputFile      string       `yaml:"input"`
-	NumDevices     int          `yaml:"numDevices"`
-	ServerAddr     string       `yaml:"server"`
-	BaseMacAddress string       `yaml:"baseMac"`
-	FPS            int          `yaml:"fps"`
-	Codec          string       `yaml:"codec"`
-	Loop           bool         `yaml:"loop"`
-	Verbose        bool         `yaml:"verbose"`
-	Model          string       `yaml:"model"`
-	ProductName    string       `yaml:"product"`
-	NVR            bool         `yaml:"nvr"`
-	NVRChannels    int          `yaml:"channels"`
-	ChannelEvent   ChannelEvent `yaml:"channelEvent"`
+	InputFile        string       `yaml:"input"`
+	NumDevices       int          `yaml:"numDevices"`
+	ServerAddr       string       `yaml:"server"`
+	BaseMacAddress   string       `yaml:"baseMac"`
+	FPS              int          `yaml:"fps"`
+	Codec            string       `yaml:"codec"`
+	Loop             bool         `yaml:"loop"`
+	Verbose          bool         `yaml:"verbose"`
+	Model            string       `yaml:"model"`
+	ProductName      string       `yaml:"product"`
+	NVR              bool         `yaml:"nvr"`
+	NVRChannels      int          `yaml:"channels"`
+	ChannelEvent     ChannelEvent `yaml:"channelEvent"`
+	TLSConfiguration TLSConfig    `yaml:"tls"`
 }
 
 type ChannelEvent struct {
@@ -28,6 +29,11 @@ type ChannelEvent struct {
 	EventState       bool   `yaml:"eventState"`
 	ToggleEventState bool   `yaml:"toggleEventState"`
 	EventFrequency   int    `yaml:"eventFrequency"`
+}
+
+type TLSConfig struct {
+	IsEnabled bool   `yaml:"isEnabled"`
+	CAFile    string `yaml:"caFile"`
 }
 
 // LoadConfig reads a YAML config file and unmarshals it into a Config struct

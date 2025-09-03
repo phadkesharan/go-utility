@@ -27,7 +27,7 @@ func RunVirtualCamera(cameraNumber int, conf utils.Config, framesH264 [][]stream
 	for {
 		// Connect to server
 		var err error
-		conn, err = net.Dial("tcp", conf.ServerAddr)
+		conn, err = utils.ConnectTCP(conf, 10)
 		if err != nil {
 			log.Printf("Camera %d: TCP connect error: %v", cameraNumber, err)
 			time.Sleep(5 * time.Second)
@@ -66,7 +66,7 @@ func RunVirtualCamera(cameraNumber int, conf utils.Config, framesH264 [][]stream
 
 	// Wait for signal from longPoller before proceeding
 	for range streamControl.ReadyToReceiveCommandCh {
-		commandConn := ackDidAndGetStreamConn(conf.ServerAddr, did)
+		commandConn := ackDidAndGetStreamConn(conf, did)
 
 		if commandConn == nil {
 			log.Printf("Camera %d: Failed to get command connection", cameraNumber)
@@ -77,8 +77,8 @@ func RunVirtualCamera(cameraNumber int, conf utils.Config, framesH264 [][]stream
 }
 
 // Open new conn for ACK_DID and return new conn
-func ackDidAndGetStreamConn(serverAddr, did string) net.Conn {
-	streamConn, err := net.Dial("tcp", serverAddr)
+func ackDidAndGetStreamConn(conf utils.Config, did string) net.Conn {
+	streamConn, err := utils.ConnectTCP(conf, 10)
 	if err != nil {
 		log.Fatal("ACK_DID TCP connect error:", err)
 	}

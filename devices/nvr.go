@@ -24,7 +24,7 @@ func RunVirtualNVR(cameraNumber int, conf utils.Config, framesH264 [][]streaming
 	for {
 		// Connect to server
 		var err error
-		conn, err = net.Dial("tcp", conf.ServerAddr)
+		conn, err = utils.ConnectTCP(conf, 10)
 		if err != nil {
 			log.Printf("Camera %d: TCP connect error: %v", cameraNumber, err)
 			time.Sleep(5 * time.Second)
@@ -68,7 +68,7 @@ func RunVirtualNVR(cameraNumber int, conf utils.Config, framesH264 [][]streaming
 
 	// Wait for signal from longPoller before proceeding
 	for range streamControl.ReadyToReceiveCommandCh {
-		commandConn := ackDidAndGetStreamConn(conf.ServerAddr, did)
+		commandConn := ackDidAndGetStreamConn(conf, did)
 
 		if commandConn == nil {
 			log.Printf("Camera %d: Failed to get command connection", cameraNumber)
