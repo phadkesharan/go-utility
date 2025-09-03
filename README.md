@@ -10,6 +10,7 @@ A Go-based virtual camera and NVR (Network Video Recorder) simulator for testing
 - Customizable Events support with virtual NVR
 - Customizable camera model and product name
 - Adjustable FPS and verbose logging
+- TLS Support
 
 ## Directory Structure
 ```
@@ -96,7 +97,10 @@ The config file supports the following options:
   - **eventType** (`string`): Event type (e.g., `TripWire`)
   - **eventState** (`bool`): Initial event state
   - **toggleEventState** (`bool`): Toggle event state periodically
-  - **eventFrequency** (`int`): Frequency of event toggling
+  - **eventFrequency** (`int`): Frequency of event toggling 
+- **tls**:
+  - **isEnabled** (`bool`): Enable TLS *(default: `false`)*
+  - **caFile** (`string`): CA file for TLS verification
 
 #### NVR Channel Event types
 
